@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中油度甘油体系空气自干型醇酸树脂配方智能设计程序</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a56db',
+                        secondary: '#e2e8f0',
+                        success: '#10b981',
+                        warning: '#f97316',
+                        danger: '#ef4444',
+                        dark: '#1e293b',
+                        light: '#f8fafc'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        card: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                        'card-hover': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .transition-all-300 {
+                transition: all 300ms ease-in-out;
+            }
+            .card {
+                @apply bg-white rounded-lg shadow-card p-6 transition-all-300;
+            }
+            .card:hover {
+                @apply shadow-card-hover;
+            }
+            .btn {
+                @apply px-4 py-2 rounded-md font-medium transition-all-300 focus:outline-none focus:ring-2 focus:ring-opacity-50;
+            }
+            .btn-primary {
+                @apply bg-primary text-white hover:bg-primary/90 focus:ring-primary/50;
+            }
+            .btn-secondary {
+                @apply bg-secondary text-dark hover:bg-secondary/90 focus:ring-secondary/50;
+            }
+            .input-field {
+                @apply w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary;
+            }
+            .label {
+                @apply block text-sm font-medium text-gray-700 mb-1;
+            }
+            .badge {
+                @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+            }
+            .badge-success {
+                @apply bg-success/20 text-success;
+            }
+            .badge-warning {
+                @apply bg-warning/20 text-warning;
+            }
+            .badge-danger {
+                @apply bg-danger/20 text-danger;
+            }
+            .slider {
+                @apply w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer;
+            }
+            .slider::-webkit-slider-thumb {
+                @apply appearance-none w-4 h-4 rounded-full bg-primary cursor-pointer;
+            }
+            .tab {
+                @apply px-4 py-2 font-medium border-b-2 border-transparent hover:text-primary transition-all-300;
+            }
+            .tab-active {
+                @apply text-primary border-primary;
+            }
+            .formula-item {
+                @apply flex items-center justify-between py-2 border-b border-gray-100;
+            }
+            .formula-item:last-child {
+                @apply border-b-0;
+            }
+            .tooltip {
+                @apply invisible absolute z-10 py-1 px-2 bg-dark text-white text-xs rounded opacity-0 transition-opacity duration-300;
+            }
+            .has-tooltip:hover .tooltip {
+                @apply visible opacity-100;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- 顶部导航栏 -->
+    <header class="bg-white shadow-sm">
+        <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <i class="fa fa-flask text-primary text-2xl"></i>
+                <h1 class="text-xl font-bold text-dark">涂料配方智能设计系统</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="saveBtn" class="btn btn-secondary flex items-center space-x-1">
+                    <i class="fa fa-save"></i>
+                    <span>保存配方</span>
+                </button>
+                <button id="resetBtn" class="btn btn-secondary flex items-center space-x-1">
+                    <i class="fa fa-refresh"></i>
+                    <span>重置</span>
+                </button>
+                <button id="helpBtn" class="btn btn-primary flex items-center space-x-1">
+                    <i class="fa fa-question-circle"></i>
+                    <span>使用帮助</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-6">
+        <!-- 应用标题与说明 -->
+        <div class="mb-8 text-center">
+            <h2 class="text-2xl font-bold text-dark mb-2">中油度甘油体系空气自干型醇酸树脂配方智能设计程序</h2>
+            <p class="text-gray-600 max-w-3xl mx-auto">
+                基于Carothers凝胶化理论，智能设计符合特定性能要求的醇酸树脂配方，适用于户外装饰涂料
+            </p>
+        </div>
+
+        <!-- 主要内容卡片 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 左侧：原料选择区 -->
+            <div class="card">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-semibold text-dark">原料选择与配比</h3>
+                    <div class="flex space-x-2">
+                        <button id="loadStandardFormulaBtn" class="btn btn-secondary text-sm py-1">
+                            加载标准配方
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 原料选择标签页 -->
+                <div class="mb-4 border-b border-gray-200">
+                    <ul class="flex flex-wrap -mb-px text-sm font-medium text-center" id="materialTabs" role="tablist">
+                        <li class="mr-2" role="presentation">
+                            <button class="tab tab-active" id="polyol-tab" data-tab="polyol" type="button" role="tab">
+                                多元醇
+                            </button>
+                        </li>
+                        <li class="mr-2" role="presentation">
+                            <button class="tab" id="polyacid-tab" data-tab="polyacid" type="button" role="tab">
+                                多元酸
+                            </button>
+                        </li>
+                        <li class="mr-2" role="presentation">
+                            <button class="tab" id="oil-tab" data-tab="oil" type="button" role="tab">
+                                植物油/脂肪酸
+                            </button>
+                        </li>
+                        <li role="presentation">
+                            <button class="tab" id="solvent-tab" data-tab="solvent" type="button" role="tab">
+                                溶剂
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 原料选择内容区 -->
+                <div class="tab-content">
+                    <!-- 多元醇选择 -->
+                    <div id="polyol-content" class="tab-pane active">
+                        <div class="space-y-4">
+                            <div class="material-item" data-type="polyol" data-id="glycerol">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="label flex items-center">
+                                        <input type="checkbox" class="material-checkbox mr-2 h-4 w-4 text-primary focus:ring-primary/50 rounded" checked>
+                                        甘油 (C₃H₈O₃)
+                                    </label>
+                                    <div class="has-tooltip">
+                                        <i class="fa fa-info-circle text-gray-400"></i>
+                                        <span class="tooltip">分子量: 92.09, 官能度: 3</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <input type="range" min="0" max="100" value="12.5" step="0.1" class="slider material-slider flex-grow" data-id="glycerol">
+                                    <input type="number" min="0" max="100" value="12.5" step="0.1" class="input-field material-input w-20 text-center" data-id="glycerol">
+                                    <span class="text-gray-500">%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="material-item" data-type="polyol" data-id="ethyleneGlycol">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="label flex items-center">
+                                        <input type="checkbox" class="material-checkbox mr-2 h-4 w-4 text-primary focus:ring-primary/50 rounded">
+                                        乙二醇 (C₂H₆O₂)
+                                    </label>
+                                    <div class="has-tooltip">
+                                        <i class="fa fa-info-circle text-gray-400"></i>
+                                        <span class="tooltip">分子量: 62.07, 官能度: 2</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <input type="range" min="0" max="100" value="0" step="0.1" class="slider material-slider flex-grow" data-id="ethyleneGlycol" disabled>
+                                    <input type="number" min="0" max="100" value="0" step="0.1" class="input-field material-input w-20 text-center" data-id="ethyleneGlycol" disabled>
+                                    <span class="text-gray-500">%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="material-item" data-type="polyol" data-id="trimethylolPropane">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="label flex items-center">
+                                        <input type="checkbox" class="material-checkbox mr-2 h-4 w-4 text-primary focus:ring-primary/50 rounded">
+                                        三羟甲基丙烷 (C₆H₁₄O₃)
+                                    </label>
+                                    <div class="has-tooltip">
+                                        <i class="fa fa-info-circle text-gray-400"></i>
+                                        <span class="tooltip">分子量: 134.17, 官能度: 3</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <input type="range" min="0" max="100" value="0" step="0.1" class="slider material-slider flex-grow" data-id="trimethylolPropane" disabled>
+                                    <input type="number" min="0" max="100" value="0" step="0.1" class="input-field material-input w-20 text-center" data-id="trimethylolPropane" disabled>
+                                    <span class="text-gray-500">%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="material-item" data-type="polyol" data-id="pentaerythritol">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="label flex items-center">
+                                        <input type="checkbox" class="material-checkbox mr-2 h-4 w-4 text-primary focus:ring-primary/50 rounded">
+                                        季戊四醇 (C₅H₁₂O₄)
+                                    </label>
+                                    <div class="has-tooltip">
+                                        <i class="fa fa-info-circle text-gray-400"></i>
+                                        <span class="tooltip">分子量: 136.15, 官能度: 4</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <input type="range" min="0" max="100" value="0" step="0.1" class="slider material-slider flex-grow" data-id="pentaerythritol" disabled>
+                                    <input type="number" min="0" max="100" value="0" step="0.1" class="input-field material-input w-20 text-center" data-id="pentaerythritol" disabled>
+                                    <span class="text-gray-500">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 多元酸选择 -->
+                    <div id="polyacid-content" class="tab-pane hidden">
+                        <div class="space-y-4">
+                            <div class="material-item" data-type="polyacid" data-id="phthalicAnhydride">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="label flex items-center">
+                                        <input type="checkbox" class="material-checkbox mr-2 h-4 w-4 text-primary focus:ring-primary/50 rounded" checked>
+                                        邻苯二甲酸酐 (C₈H₄O₃)
+                                    </label>
+                                    <div class="has-tooltip">
+                                        <i class="fa fa-info-circle text-gray-400"></i>
+                                        <span class="tooltip">分子量: 148.12, 官能度: 2</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <input type="range" min="0" max="100" value="28.0" step="0.1" class="slider material-slider flex-grow" data-id="phthalicAnhydride">
+                                    <input type="number" min="0" max="100" value="28.0" step="0.1" class="input-field material-input w-20 text-center" data-id="phthalicAnhydride">
+                                    <span class="text-gray-500">%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="material-item" data-type="polyacid" data-id="isophthalicAcid">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="label flex items-center">
+                                        <input type="checkbox" class="material-checkbox mr-2 h-4 w-4 text-primary focus:ring-primary/50 rounded">
+                                        间苯二甲酸 (C₈H₆O₄)
+                                    </label>
+                                    <div class="has-tooltip">
+                                        <i class="fa fa-info-circle text-gray-400"></i>
+                                        <span class="tooltip">分子量: 166.13, 官能度: 2</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <input type="range" min="0" max="100" value="0" step="0.1" class="slider material-slider flex-grow" data-id="isophthalicAcid" disabled>
+                                    <input type="number" min="0" max="100" value="0" step="0.1" class="input-field material-input w-20 text-center" data-id="isophthalicAcid" disabled>
+                                    <span class="text-gray-500">%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="material-item" data-type="polyacid" data-id="maleicAnhydride">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="label flex items-center">
+                                        <input type="checkbox" class="material-checkbox mr-2 h-4 w-4 text-primary focus:ring-primary/50 rounded">
+                                        顺丁烯二酸酐 (C₄H₂O₃)
+                                    </label>
+                                    <div class="has-tooltip">
+                                        <i class="fa fa-info-circle text-gray-400"></i>
+                                        <span class="tooltip">分子量: 98.06, 官能度: 2</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <input type="range" min="0" max="100" value="0" step="0.1" class="slider material-slider flex-grow" data-id="maleicAnhydride" disabled>
+                                    <input type="number" min="0" max="100" value="0" step="0.1" class="input-field material-input w-20 text-center" data-id="maleicAnhydride" disabled>
+                                    <span class="text-gray-500">%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="material-item" data-type="polyacid" data-id="adipicAcid">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="label flex items-center">
+                                        <input type="checkbox" class="material-checkbox mr-2 h-4 w-4 text-primary focus:ring-primary/50 rounded">
+                                        己二酸 (C₆H₁₀O₄)
+                                    </label>
+                                    <div class="has-tooltip">
+                                        <i class="fa fa-info-circle text-gray-400"></i>
+                                        <span class="tooltip">分子量: 146.14, 官能度: 2</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <input type="range" min="0" max="100" value="0" step="0.1" class="slider material-slider flex-grow" data-id="adipicAcid" disabled>
+                                    <input type="number" min="0" max="100" value="0" step="0.1" class="input-field material-input w-20 text-center" data-id="adipicAcid" disabled>
+                                    <span class="text-gray-500">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 植物油/脂肪酸选择 -->
+                    <div id="oil-content" class="tab-pane hidden">
+                        <div class="space-y-4">
+                            <div class="material-item" data-type="oil" data-id="soybeanOil">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="label flex items-center">
+                                        <input type="checkbox" class="material-checkbox mr-2 h-4 w-4 text-primary focus:ring-primary/50 rounded" checked>
+                                        大豆油 (中油度)
+                                    </label>
+                                    <div class="has-tooltip">
+                                        <i class="fa fa-info-circle text-gray-400"></i>
+                                        <span class="tooltip">分子量: 290, 碘值: 120-140</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <input type="range" min="0" max="100" value="45.5" step="0.1" class="slider material-slider flex-grow" data-id="soybeanOil">
+                                    <input type="number" min="0" max="100" value="45.5" step="0.1" class="input-field material-input w-20 text-center" data-id="soybeanOil">
+                                    <span class="text-gray-500">%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="material-item" data-type="oil" data-id="tungOil">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="label flex items-center">
+                                        <input type="checkbox" class="material-checkbox mr-2 h-4 w-4 text-primary focus:ring-primary/50 rounded">
+                                        桐油 (长油度)
+                                    </label>
+                                    <div class="has-tooltip">
+                                        <i class="fa fa-info-circle text-gray-400"></i>
+                                        <span class="tooltip">分子量: 293, 碘值: 160-175</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <input type="range" min="0" max="100" value="0" step="0.1" class="slider material-slider flex-grow" data-id="tungOil" disabled>
+                                    <input type="number" min="0" max="100" value="0" step="0.1" class="input-field material-input w-20 text-center" data-id="tungOil" disabled>
+                                    <span class="text-gray-500">%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="material-item" data-type="oil" data-id="linseedOil">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="label flex items-center">
+                                        <input type="checkbox" class="material-checkbox mr-2 h-4 w-4 text-primary focus:ring-primary/50 rounded">
+                                        亚麻籽油 (长油度)
+                                    </label>
+                                    <div class="has-tooltip">
+                                        <i class="fa fa-info-circle text-gray-400"></i>
+                                        <span class="tooltip">分子量: 280, 碘值: 170-204</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <input type="range" min="0" max="100" value="0" step="0.1" class="slider material-slider flex-grow" data-id="linseedOil" disabled>
+                                    <input type="number" min="0" max="100" value="0" step="0.1" class="input-field material-input w-20 text-center" data-id="linseedOil" disabled>
+                                    <span class="text-gray-500">%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="material-item" data-type="oil" data-id="coconutOil">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="label flex items-center">
+                                        <input type="checkbox" class="material-checkbox mr-2 h-4 w-4 text-primary focus:ring-primary/50 rounded">
+                                        椰子油 (短油度)
+                                    </label>
+                                    <div class="has-tooltip">
+                                        <i class="fa fa-info-circle text-gray-400"></i>
+                                        <span class="tooltip">分子量: 207, 碘值: 7-10</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <input type="range" min="0" max="100" value="0" step="0.1" class="slider material-slider flex-grow" data-id="coconutOil" disabled>
+                                    <input type="number" min="0" max="100" value="0" step="0.1" class="input-field material-input w-20 text-center" data-id="coconutOil" disabled>
+                                    <span class="text-gray-500">%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="material-item" data-type="oil" data-id="castorOil">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="label flex items-center">
+                                        <input type="checkbox" class="material-checkbox mr-2 h-4 w-4 text-primary focus:ring-primary/50 rounded">
+                                        蓖麻油 (中油度)
+                                    </label>
+                                    <div class="has-tooltip">
+                                        <i class="fa fa-info-circle text-gray-400"></i>
+                                        <span class="tooltip">分子量: 298, 碘值: 80-90</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <input type="range" min="0" max="100" value="0" step="0.1" class="slider material-slider flex-grow" data-id="castorOil" disabled>
+                                    <input type="number" min="0" max="100" value="0" step="0.1" class="input-field material-input w-20 text-center" data-id="castorOil" disabled>
+                                    <span class="text-gray-500">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 溶剂选择 -->
+                    <div id="solvent-content" class="tab-pane hidden">
+                        <div class="space-y-4">
+                            <div class="material-item" data-type="solvent" data-id="solventOil200">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="label flex items-center">
+                                        <input type="checkbox" class="material-checkbox mr-2 h-4 w-4 text-primary focus:ring-primary/50 rounded" checked>
+                                        200#溶剂油
+                                    </label>
+                                    <div class="has-tooltip">
+                                        <i class="fa fa-info-circle text-gray-400"></i>
+                                        <span class="tooltip">沸点: 140-200°C</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <input type="range" min="0" max="100" value="14.0" step="0.1" class="slider material-slider flex-grow" data-id="solventOil200">
+                                    <input type="number" min="0" max="100" value="14.0" step="0.1" class="input-field material-input w-20 text-center" data-id="solventOil200">
+                                    <span class="text-gray-500">%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="material-item" data-type="solvent" data-id="xylene">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="label flex items-center">
+                                        <input type="checkbox" class="material-checkbox mr-2 h-4 w-4 text-primary focus:ring-primary/50 rounded">
+                                        二甲苯
+                                    </label>
+                                    <div class="has-tooltip">
+                                        <i class="fa fa-info-circle text-gray-400"></i>
+                                        <span class="tooltip">沸点: 138-144°C</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <input type="range" min="0" max="100" value="0" step="0.1" class="slider material-slider flex-grow" data-id="xylene" disabled>
+                                    <input type="number" min="0" max="100" value="0" step="0.1" class="input-field material-input w-20 text-center" data-id="xylene" disabled>
+                                    <span class="text-gray-500">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 配方调整控制 -->
+                <div class="mt-6">
+                    <h4 class="text-md font-medium text-dark mb-3">配方调整</h4>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="label">目标油度: <span id="targetOilContentValue">50</span>%</label>
+                            <input type="range" min="30" max="70" value="50" step="1" class="slider" id="targetOilContent">
+                        </div>
+                        
+                        <div>
+                            <label class="label">官能度平衡系数: <span id="functionalityBalanceValue">1.05</span></label>
+                            <input type="range" min="0.9" max="1.2" value="1.05" step="0.01" class="slider" id="functionalityBalance">
+                            <p class="text-xs text-gray-500 mt-1">调整多元酸与多元醇的官能度比例，影响树脂分子量和交联度</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 配方计算按钮 -->
+                <div class="mt-6">
+                    <button id="calculateFormulaBtn" class="btn btn-primary w-full py-3 flex items-center justify-center">
+                        <i class="fa fa-calculator mr-2"></i>
+                        <span>计算配方</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 中间：计算结果与配方展示区 -->
+            <div class="card">
+                <h3 class="text-lg font-semibold text-dark mb-4">配方计算结果</h3>
+                
+                <!-- 配方组成 -->
+                <div class="mb-6">
+                    <h4 class="text-md font-medium text-dark mb-3">配方组成 (质量百分比)</h4>
+                    <div class="bg-gray-50 rounded-lg p-4 max-h-60 overflow-y-auto">
+                        <div id="formulaComposition" class="space-y-2">
+                            <!-- 配方组成将通过JavaScript动态生成 -->
+                            <div class="formula-item">
+                                <span class="text-gray-600">甘油</span>
+                                <span class="font-medium">12.5%</span>
+                            </div>
+                            <div class="formula-item">
+                                <span class="text-gray-600">邻苯二甲酸酐</span>
+                                <span class="font-medium">28.0%</span>
+                            </div>
+                            <div class="formula-item">
+                                <span class="text-gray-600">大豆油</span>
+                                <span class="font-medium">45.5%</span>
+                            </div>
+                            <div class="formula-item">
+                                <span class="text-gray-600">200#溶剂油</span>
+                                <span class="font-medium">14.0%</span>
+                            </div>
+                            <div class="formula-item border-t border-gray-300 pt-2 mt-2">
+                                <span class="font-medium">总计</span>
+                                <span class="font-bold">100.0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Carothers凝胶化理论计算 -->
+                <div class="mb-6">
+                    <h4 class="text-md font-medium text-dark mb-3">Carothers凝胶化理论计算</h4>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div id="carothersCalculation" class="space-y-3 text-sm">
+                            <!-- Carothers计算结果将通过JavaScript动态生成 -->
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">多元醇总当量数:</span>
+                                <span id="polyolEquivalents" class="font-medium">0.411</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">多元酸总当量数:</span>
+                                <span id="polyacidEquivalents" class="font-medium">0.378</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">平均官能度 (f̄):</span>
+                                <span id="averageFunctionality" class="font-medium">2.35</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">凝胶点 (Pc):</span>
+                                <span id="gelPoint" class="font-medium">0.851</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">实际反应程度 (P):</span>
+                                <span id="reactionDegree" class="font-medium">0.800</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">数均聚合度 (Xn):</span>
+                                <span id="numberAveragePolymerization" class="font-medium">5.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 油度计算 -->
+                <div class="mb-6">
+                    <h4 class="text-md font-medium text-dark mb-3">油度计算</h4>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">油脂总质量:</span>
+                                <span id="totalOilMass" class="font-medium">45.5 g</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">树脂固体总质量:</span>
+                                <span id="totalResinMass" class="font-medium">86.0 g</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">计算油度:</span>
+                                <span id="calculatedOilContent" class="font-medium">52.9%</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">油度状态:</span>
+                                <span id="oilContentStatus" class="font-medium">
+                                    <span class="badge badge-success">中油度</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 智能调整建议 -->
+                <div>
+                    <h4 class="text-md font-medium text-dark mb-3">智能调整建议</h4>
+                    <div id="adjustmentSuggestions" class="bg-blue-50 border-l-4 border-primary p-4 rounded-r-lg">
+                        <p class="text-sm text-gray-700">
+                            当前配方符合中油度要求，预计可满足空气自干型涂料的基本性能。建议适当增加大豆油含量至48-50%，以提高漆膜柔韧性。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：性能指标与工艺参数区 -->
+            <div class="card">
+                <h3 class="text-lg font-semibold text-dark mb-4">性能指标与工艺参数</h3>
+                
+                <!-- 目标性能指标 -->
+                <div class="mb-6">
+                    <h4 class="text-md font-medium text-dark mb-3">目标性能指标</h4>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">表干时间</span>
+                            <div class="flex items-center">
+                                <span id="surfaceDryingTime" class="font-medium mr-2">≤ 4 h</span>
+                                <span class="badge badge-success">符合要求</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">实干时间</span>
+                            <div class="flex items-center">
+                                <span id="actualDryingTime" class="font-medium mr-2">≤ 24 h</span>
+                                <span class="badge badge-success">符合要求</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">硬度</span>
+                            <div class="flex items-center">
+                                <span id="hardness" class="font-medium mr-2">≥ HB</span>
+                                <span class="badge badge-warning">需关注</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-gray-600">柔韧性</span>
+                            <div class="flex items-center">
+                                <span id="flexibility" class="font-medium mr-2">≤ 1 mm</span>
+                                <span class="badge badge-success">符合要求</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 合成工艺参数 -->
+                <div class="mb-6">
+                    <h4 class="text-md font-medium text-dark mb-3">合成工艺参数</h4>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="space-y-3 text-sm">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-gray-600">反应温度</span>
+                                    <span id="reactionTemperature" class="font-medium">220-240°C</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-1.5">
+                                    <div class="bg-primary h-1.5 rounded-full" style="width: 75%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-gray-600">终点酸值</span>
+                                    <span id="endPointAcidValue" class="font-medium">8-12 mg KOH/g</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-1.5">
+                                    <div class="bg-primary h-1.5 rounded-full" style="width: 40%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-gray-600">溶剂加入量</span>
+                                    <span id="solventAddition" class="font-medium">14.0%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-1.5">
+                                    <div class="bg-primary h-1.5 rounded-full" style="width: 56%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="text-gray-600">反应时间</span>
+                                    <span id="reactionTime" class="font-medium">6-8 h</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-1.5">
+                                    <div class="bg-primary h-1.5 rounded-full" style="width: 70%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 性能预判 -->
+                <div class="mb-6">
+                    <h4 class="text-md font-medium text-dark mb-3">性能预判</h4>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="space-y-3 text-sm">
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">干燥性能</span>
+                                <div class="flex items-center">
+                                    <div class="flex">
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star-o text-gray-300"></i>
+                                    </div>
+                                    <span class="ml-2 text-xs text-gray-500">良好</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">硬度</span>
+                                <div class="flex items-center">
+                                    <div class="flex">
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star-o text-gray-300"></i>
+                                        <i class="fa fa-star-o text-gray-300"></i>
+                                    </div>
+                                    <span class="ml-2 text-xs text-gray-500">中等</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">柔韧性</span>
+                                <div class="flex items-center">
+                                    <div class="flex">
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star-o text-gray-300"></i>
+                                    </div>
+                                    <span class="ml-2 text-xs text-gray-500">良好</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">耐候性</span>
+                                <div class="flex items-center">
+                                    <div class="flex">
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star-o text-gray-300"></i>
+                                    </div>
+                                    <span class="ml-2 text-xs text-gray-500">良好</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-gray-600">附着力</span>
+                                <div class="flex items-center">
+                                    <div class="flex">
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star text-yellow-400"></i>
+                                        <i class="fa fa-star-o text-gray-300"></i>
+                                    </div>
+                                    <span class="ml-2 text-xs text-gray-500">良好</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 工艺流程图 -->
+                <div>
+                    <h4 class="text-md font-medium text-dark mb-3">合成工艺流程</h4>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="relative py-4">
+                            <!-- 工艺流程图 -->
+                            <div class="flex flex-col space-y-4">
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-medium">1</div>
+                                    <div class="ml-4">
+                                        <p class="text-sm font-medium">原料准备与计量</p>
+                                        <p class="text-xs text-gray-500">精确称量多元醇、多元酸和植物油</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-medium">2</div>
+                                    <div class="ml-4">
+                                        <p class="text-sm font-medium">酯化反应</p>
+                                        <p class="text-xs text-gray-500">220-240°C，反应4-5小时，酸值降至30-40 mg KOH/g</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-medium">3</div>
+                                    <div class="ml-4">
+                                        <p class="text-sm font-medium">缩聚反应</p>
+                                        <p class="text-xs text-gray-500">220-240°C，继续反应2-3小时，酸值降至8-12 mg KOH/g</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-medium">4</div>
+                                    <div class="ml-4">
+                                        <p class="text-sm font-medium">稀释与冷却</p>
+                                        <p class="text-xs text-gray-500">降温至180°C以下，加入溶剂稀释至固含量约50%</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-medium">5</div>
+                                    <div class="ml-4">
+                                        <p class="text-sm font-medium">过滤与包装</p>
+                                        <p class="text-xs text-gray-500">过滤除去机械杂质，包装入库</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部说明区 -->
+        <div class="mt-8 card">
+            <h3 class="text-lg font-semibold text-dark mb-4">使用说明</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <h4 class="text-md font-medium text-dark mb-2">基本操作流程</h4>
+                    <ol class="list-decimal list-inside space-y-2 text-sm text-gray-700">
+                        <li>在左侧选择所需原料并调整配比</li>
+                        <li>设置目标油度和官能度平衡系数</li>
+                        <li>点击"计算配方"按钮获取计算结果</li>
+                        <li>查看中间区域的配方组成和计算结果</li>
+                        <li>参考右侧的性能指标和工艺参数建议</li>
+                        <li>根据智能调整建议优化配方</li>
+                    </ol>
+                </div>
+                <div>
+                    <h4 class="text-md font-medium text-dark mb-2">注意事项</h4>
+                    <ul class="list-disc list-inside space-y-2 text-sm text-gray-700">
+                        <li>配方总质量百分比应保持100%</li>
+                        <li>油度应控制在45%-55%范围内</li>
+                        <li>实际反应程度应低于凝胶点以避免凝胶</li>
+                        <li>终点酸值建议控制在8-12 mg KOH/g</li>
+                        <li>反应温度不宜超过250°C以避免副反应</li>
+                        <li>本计算结果仅供参考，实际生产需进行小试验证</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white border-t border-gray-200 mt-8">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <p class="text-sm text-gray-600">© 2025 涂料配方智能设计系统 | 版本 1.0</p>
+                <div class="flex space-x-4 mt-4 md:mt-0">
+                    <a href="#" class="text-sm text-gray-600 hover:text-primary">关于系统</a>
+                    <a href="#" class="text-sm text-gray-600 hover:text-primary">使用指南</a>
+                    <a href="#" class="text-sm text-gray-600 hover:text-primary">联系我们</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 帮助模态框 -->
+    <div id="helpModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg shadow-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-dark">使用帮助</h3>
+                    <button id="closeHelpModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fa fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <h4 class="text-lg font-medium text-dark mb-2">系统概述</h4>
+                        <p class="text-gray-700">
+                            本系统用于设计中油度甘油体系空气自干型醇酸树脂配方，基于Carothers凝胶化理论进行计算，
+                            可帮助研发人员快速设计符合特定性能要求的配方。
+                        </p>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-medium text-dark mb-2">原料选择</h4>
+                        <p class="text-gray-700">
+                            系统提供多元醇、多元酸、植物油/脂肪酸和溶剂四大类原料，用户可根据需要选择合适的原料并调整配比。
+                            对于空气自干型涂料，建议选择大豆油、亚麻籽油等干性油。
+                        </p>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-medium text-dark mb-2">关键参数说明</h4>
+                        <ul class="list-disc list-inside space-y-1 text-gray-700">
+                            <li><strong>油度</strong>：油脂质量占树脂固体质量的百分比，中油度一般为45%-55%</li>
+                            <li><strong>官能度平衡系数</strong>：多元酸与多元醇的官能度比例，一般为1.0-1.1</li>
+                            <li><strong>凝胶点</strong>：树脂开始凝胶的临界反应程度，实际反应程度应低于此值</li>
+                            <li><strong>终点酸值</strong>：反应终点时的酸值，直接影响树脂的性能和稳定性</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-medium text-dark mb-2">性能指标解释</h4>
+                        <ul class="list-disc list-inside space-y-1 text-gray-700">
+                            <li><strong>表干时间</strong>：漆膜表面干燥至不粘手的时间</li>
+                            <li><strong>实干时间</strong>：漆膜完全干燥的时间</li>
+                            <li><strong>硬度</strong>：漆膜抵抗变形的能力，一般用铅笔硬度表示</li>
+                            <li><strong>柔韧性</strong>：漆膜抵抗弯曲而不破裂的能力</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-medium text-dark mb-2">常见问题</h4>
+                        <div class="space-y-2">
+                            <div>
+                                <p class="font-medium">如何提高漆膜硬度？</p>
+                                <p class="text-sm text-gray-600">可增加邻苯二甲酸酐的比例，或适当降低油度。</p>
+                            </div>
+                            <div>
+                                <p class="font-medium">如何提高漆膜柔韧性？</p>
+                                <p class="text-sm text-gray-600">可增加植物油含量，或使用蓖麻油等含有羟基的油。</p>
+                            </div>
+                            <div>
+                                <p class="font-medium">如何加快干燥速度？</p>
+                                <p class="text-sm text-gray-600">可使用干性油如亚麻籽油、桐油，或添加催干剂。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 保存配方模态框 -->
+    <div id="saveModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg shadow-lg max-w-md w-full mx-4">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-dark">保存配方</h3>
+                    <button id="closeSaveModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fa fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="label" for="formulaName">配方名称</label>
+                        <input type="text" id="formulaName" class="input-field" placeholder="输入配方名称">
+                    </div>
+                    <div>
+                        <label class="label" for="formulaDescription">配方描述</label>
+                        <textarea id="formulaDescription" class="input-field" rows="3" placeholder="输入配方描述（可选）"></textarea>
+                    </div>
+                    <div class="flex justify-end space-x-3 pt-2">
+                        <button id="cancelSaveBtn" class="btn btn-secondary">取消</button>
+                        <button id="confirmSaveBtn" class="btn btn-primary">保存</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 加载标准配方模态框 -->
+    <div id="loadStandardModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg shadow-lg max-w-md w-full mx-4">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-dark">加载标准配方</h3>
+                    <button id="closeLoadStandardModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fa fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="space-y-4">
+                    <div class="space-y-2">
+                        <div class="border border-gray-200 rounded-md p-3 hover:bg-gray-50 cursor-pointer standard-formula-item" data-formula="shortOilPentaerythritol">
+                            <h4 class="font-medium">短油度季戊四醇烤漆用</h4>
+                            <p class="text-sm text-gray-600">季戊四醇18.2%、邻苯二甲酸酐32.5%、椰子油脂肪酸25.3%、苯甲酸8.0%、二甲苯16.0%，油度35%</p>
+                        </div>
+                        <div class="border border-gray-200 rounded-md p-3 hover:bg-gray-50 cursor-pointer standard-formula-item" data-formula="mediumOilGlycerol">
+                            <h4 class="font-medium">中油度甘油自干面漆用</h4>
+                            <p class="text-sm text-gray-600">甘油12.5%、邻苯二甲酸酐28.0%、大豆油45.5%、200#溶剂油14.0%，油度50%</p>
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button id="cancelLoadStandardBtn" class="btn btn-secondary">取消</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 配方保存成功提示 -->
+    <div id="saveSuccessToast" class="fixed bottom-4 right-4 bg-success text-white px-4 py-3 rounded-lg shadow-lg flex items-center hidden">
+        <i class="fa fa-check-circle mr-2"></i>
+        <span>配方保存成功！</span>
+    </div>
+
+    <script>
+        // 原料数据库
+        const materialDatabase = {
+            polyols: {
+                glycerol: {
+                    name: '甘油',
+                    formula: 'C₃H₈O₃',
+                    molecularWeight: 92.09,
+                    functionality: 3,
+                    type: 'polyol'
+                },
+                ethyleneGlycol: {
+                    name: '乙二醇',
+                    formula: 'C₂H₆O₂',
+                    molecularWeight: 62.07,
+                    functionality: 2,
+                    type: 'polyol'
+                },
+                trimethylolPropane: {
+                    name: '三羟甲基丙烷',
+                    formula: 'C₆H₁₄O₃',
+                    molecularWeight: 134.17,
+                    functionality: 3,
+                    type: 'polyol'
+                },
+                pentaerythritol: {
+                    name: '季戊四醇',
+                    formula: 'C₅H₁₂O₄',
+                    molecularWeight: 136.15,
+                    functionality: 4,
+                    type: 'polyol'
+                }
+            },
+            polyacids: {
+                phthalicAnhydride: {
+                    name: '邻苯二甲酸酐',
+                    formula: 'C₈H₄O₃',
+                    molecularWeight: 148.12,
+                    functionality: 2,
+                    type: 'polyacid'
+                },
+                isophthalicAcid: {
+                    name: '间苯二甲酸',
+                    formula: 'C₈H₆O₄',
+                    molecularWeight: 166.13,
+                    functionality: 2,
+                    type: 'polyacid'
+                },
+                maleicAnhydride: {
+                    name: '顺丁烯二酸酐',
+                    formula: 'C₄H₂O₃',
+                    molecularWeight: 98.06,
+                    functionality: 2,
+                    type: 'polyacid'
+                },
+                adipicAcid: {
+                    name: '己二酸',
+                    formula: 'C₆H₁₀O₄',
+                    molecularWeight: 146.14,
+                    functionality: 2,
+                    type: 'polyacid'
+                }
+            },
+            oils: {
+                soybeanOil: {
+                    name: '大豆油',
+                    type: '中油度',
+                    molecularWeight: 290,
+                    iodineValue: '120-140',
+                    type: 'oil'
+                },
+                tungOil: {
+                    name: '桐油',
+                    type: '长油度',
+                    molecularWeight: 293,
+                    iodineValue: '160-175',
+                    type: 'oil'
+                },
+                linseedOil: {
+                    name: '亚麻籽油',
+                    type: '长油度',
+                    molecularWeight: 280,
+                    iodineValue: '170-204',
+                    type: 'oil'
+                },
+                coconutOil: {
+                    name: '椰子油',
+                    type: '短油度',
+                    molecularWeight: 207,
+                    iodineValue: '7-10',
+                    type: 'oil'
+                },
+                castorOil: {
+                    name: '蓖麻油',
+                    type: '中油度',
+                    molecularWeight: 298,
+                    iodineValue: '80-90',
+                    type: 'oil'
+                }
+            },
+            solvents: {
+                solventOil200: {
+                    name: '200#溶剂油',
+                    boilingPoint: '140-200°C',
+                    type: 'solvent'
+                },
+                xylene: {
+                    name: '二甲苯',
+                    boilingPoint: '138-144°C',
+                    type: 'solvent'
+                }
+            }
+        };
+
+        // 标准配方数据库
+        const standardFormulas = {
+            shortOilPentaerythritol: {
+                name: '短油度季戊四醇烤漆用',
+                description: '适用于高温烘烤型涂料，具有较高硬度和光泽',
+                components: {
+                    pentaerythritol: 18.2,
+                    phthalicAnhydride: 32.5,
+                    coconutOil: 25.3,
+                    xylene: 16.0,
+                    // 苯甲酸作为一元酸，这里简化处理
+                    benzoicAcid: 8.0
+                },
+                oilContent: 35,
+                notes: '油度35%，使用椰子油作为短油度油源，季戊四醇提供高官能度'
+            },
+            mediumOilGlycerol: {
+                name: '中油度甘油自干面漆用',
+                description: '适用于空气自干型户外装饰涂料，具有良好的柔韧性和耐候性',
+                components: {
+                    glycerol: 12.5,
+                    phthalicAnhydride: 28.0,
+                    soybeanOil: 45.5,
+                    solventOil200: 14.0
+                },
+                oilContent: 50,
+                notes: '油度50%，使用大豆油作为中油度油源，甘油作为多元醇'
+            }
+        };
+
+        // 全局变量
+        let currentFormula = {
+            polyols: {
+                glycerol: 12.5,
+                ethyleneGlycol: 0,
+                trimethylolPropane: 0,
+                pentaerythritol: 0
+            },
+            polyacids: {
+                phthalicAnhydride: 28.0,
+                isophthalicAcid: 0,
+                maleicAnhydride: 0,
+                adipicAcid: 0
+            },
+            oils: {
+                soybeanOil: 45.5,
+                tungOil: 0,
+                linseedOil: 0,
+                coconutOil: 0,
+                castorOil: 0
+            },
+            solvents: {
+                solventOil200: 14.0,
+                xylene: 0
+            }
+        };
+
+        // DOM 加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化标签页切换
+            initTabs();
+            
+            // 初始化原料选择和滑块交互
+            initMaterialInputs();
+            
+            // 初始化按钮事件
+            initButtons();
+            
+            // 初始化模态框
+            initModals();
+            
+            // 初始化目标油度滑块
+            initTargetOilContentSlider();
+            
+            // 初始化官能度平衡系数滑块
+            initFunctionalityBalanceSlider();
+            
+            // 计算初始配方
+            calculateFormula();
+        });
+
+        // 初始化标签页切换
+        function initTabs() {
+            const tabButtons = document.querySelectorAll('.tab');
+            const tabPanes = document.querySelectorAll('.tab-pane');
+            
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const tabId = button.getAttribute('data-tab');
+                    
+                    // 移除所有标签页的活动状态
+                    tabButtons.forEach(btn => btn.classList.remove('tab-active'));
+                    tabPanes.forEach(pane => pane.classList.add('hidden'));
+                    
+                    // 设置当前标签页为活动状态
+                    button.classList.add('tab-active');
+                    document.getElementById(`${tabId}-content`).classList.remove('hidden');
+                });
+            });
+        }
+
+        // 初始化原料选择和滑块交互
+        function initMaterialInputs() {
+            // 为每个原料复选框添加事件监听
+            document.querySelectorAll('.material-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const materialId = this.getAttribute('data-id');
+                    const materialType = this.closest('.material-item').getAttribute('data-type');
+                    const slider = this.closest('.material-item').querySelector('.material-slider');
+                    const input = this.closest('.material-item').querySelector('.material-input');
+                    
+                    if (this.checked) {
+                        slider.disabled = false;
+                        input.disabled = false;
+                        
+                        // 如果是首次选中，设置默认值
+                        if (parseFloat(input.value) === 0) {
+                            let defaultValue = 10; // 默认值
+                            
+                            // 根据原料类型设置不同的默认值
+                            if (materialType === 'polyol') defaultValue = 15;
+                            else if (materialType === 'polyacid') defaultValue = 25;
+                            else if (materialType === 'oil') defaultValue = 40;
+                            else if (materialType === 'solvent') defaultValue = 15;
+                            
+                            slider.value = defaultValue;
+                            input.value = defaultValue;
+                            
+                            // 更新当前配方
+                            updateCurrentFormula(materialType, materialId, defaultValue);
+                            
+                            // 重新计算配方
+                            calculateFormula();
+                        }
+                    } else {
+                        slider.disabled = true;
+                        input.disabled = true;
+                        slider.value = 0;
+                        input.value = 0;
+                        
+                        // 更新当前配方
+                        updateCurrentFormula(materialType, materialId, 0);
+                        
+                        // 重新计算配方
+                        calculateFormula();
+                    }
+                });
+            });
+            
+            // 为每个原料滑块添加事件监听
+            document.querySelectorAll('.material-slider').forEach(slider => {
+                slider.addEventListener('input', function() {
+                    const materialId = this.getAttribute('data-id');
+                    const materialType = this.closest('.material-item').getAttribute('data-type');
+                    const input = this.closest('.material-item').querySelector('.material-input');
+                    
+                    // 同步输入框的值
+                    input.value = this.value;
+                    
+                    // 更新当前配方
+                    updateCurrentFormula(materialType, materialId, parseFloat(this.value));
+                    
+                    // 重新计算配方
+                    calculateFormula();
+                });
+            });
+            
+            // 为每个原料输入框添加事件监听
+            document.querySelectorAll('.material-input').forEach(input => {
+                input.addEventListener('input', function() {
+                    const materialId = this.getAttribute('data-id');
+                    const materialType = this.closest('.material-item').getAttribute('data-type');
+                    const slider = this.closest('.material-item').querySelector('.material-slider');
+                    
+                    // 验证输入值
+                    let value = parseFloat(this.value);
+                    if (isNaN(value)) value = 0;
+                    if (value < 0) value = 0;
+                    if (value > 100) value = 100;
+                    
+                    // 同步滑块的值
+                    slider.value = value;
+                    this.value = value;
+                    
+                    // 更新当前配方
+                    updateCurrentFormula(materialType, materialId, value);
+                    
+                    // 重新计算配方
+                    calculateFormula();
+                });
+            });
+        }
+
+        // 初始化按钮事件
+        function initButtons() {
+            // 计算配方按钮
+            document.getElementById('calculateFormulaBtn').addEventListener('click', calculateFormula);
+            
+            // 保存配方按钮
+            document.getElementById('saveBtn').addEventListener('click', function() {
+                document.getElementById('saveModal').classList.remove('hidden');
+            });
+            
+            // 重置按钮
+            document.getElementById('resetBtn').addEventListener('click', resetFormula);
+            
+            // 帮助按钮
+            document.getElementById('helpBtn').addEventListener('click', function() {
+                document.getElementById('helpModal').classList.remove('hidden');
+            });
+            
+            // 加载标准配方按钮
+            document.getElementById('loadStandardFormulaBtn').addEventListener('click', function() {
+                document.getElementById('loadStandardModal').classList.remove('hidden');
+            });
+            
+            // 确认保存配方按钮
+            document.getElementById('confirmSaveBtn').addEventListener('click', saveFormula);
+            
+            // 取消保存配方按钮
+            document.getElementById('cancelSaveBtn').addEventListener('click', function() {
+                document.getElementById('saveModal').classList.add('hidden');
+            });
+            
+            // 关闭保存配方模态框按钮
+            document.getElementById('closeSaveModal').addEventListener('click', function() {
+                document.getElementById('saveModal').classList.add('hidden');
+            });
+            
+            // 关闭帮助模态框按钮
+            document.getElementById('closeHelpModal').addEventListener('click', function() {
+                document.getElementById('helpModal').classList.add('hidden');
+            });
+            
+            // 关闭加载标准配方模态框按钮
+            document.getElementById('closeLoadStandardModal').addEventListener('click', function() {
+                document.getElementById('loadStandardModal').classList.add('hidden');
+            });
+            
+            // 取消加载标准配方按钮
+            document.getElementById('cancelLoadStandardBtn').addEventListener('click', function() {
+                document.getElementById('loadStandardModal').classList.add('hidden');
+            });
+            
+            // 标准配方项点击事件
+            document.querySelectorAll('.standard-formula-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const formulaId = this.getAttribute('data-formula');
+                    loadStandardFormula(formulaId);
+                    document.getElementById('loadStandardModal').classList.add('hidden');
+                });
+            });
+        }
+
+        // 初始化模态框
+        function initModals() {
+            // 点击模态框外部关闭模态框
+            const modals = document.querySelectorAll('#helpModal, #saveModal, #loadStandardModal');
+            modals.forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.classList.add('hidden');
+                    }
+                });
+            });
+        }
+
+        // 初始化目标油度滑块
+        function initTargetOilContentSlider() {
+            const slider = document.getElementById('targetOilContent');
+            const valueDisplay = document.getElementById('targetOilContentValue');
+            
+            slider.addEventListener('input', function() {
+                valueDisplay.textContent = this.value;
+                
+                // 根据目标油度自动调整配方
+                adjustFormulaForTargetOilContent(parseInt(this.value));
+            });
+        }
+
+        // 初始化官能度平衡系数滑块
+        function initFunctionalityBalanceSlider() {
+            const slider = document.getElementById('functionalityBalance');
+            const valueDisplay = document.getElementById('functionalityBalanceValue');
+            
+            slider.addEventListener('input', function() {
+                valueDisplay.textContent = this.value;
+                
+                // 根据官能度平衡系数自动调整配方
+                adjustFormulaForFunctionalityBalance(parseFloat(this.value));
+            });
+        }
+
+        // 更新当前配方
+        function updateCurrentFormula(materialType, materialId, value) {
+            // 根据原料类型和ID更新当前配方
+            switch(materialType) {
+                case 'polyol':
+                    currentFormula.polyols[materialId] = value;
+                    break;
+                case 'polyacid':
+                    currentFormula.polyacids[materialId] = value;
+                    break;
+                case 'oil':
+                    currentFormula.oils[materialId] = value;
+                    break;
+                case 'solvent':
+                    currentFormula.solvents[materialId] = value;
+                    break;
+            }
+        }
+
+        // 计算配方
+        function calculateFormula() {
+            // 计算总质量百分比
+            const totalPercentage = calculateTotalPercentage();
+            
+            // 计算Carothers凝胶化理论相关参数
+            const carothersResults = calculateCarothersParameters();
+            
+            // 计算油度
+            const oilContent = calculateOilContent();
+            
+            // 更新配方组成显示
+            updateFormulaCompositionDisplay();
+            
+            // 更新Carothers计算结果显示
+            updateCarothersCalculationDisplay(carothersResults);
+            
+            // 更新油度计算结果显示
+            updateOilContentDisplay(oilContent);
+            
+            // 更新性能指标显示
+            updatePerformanceIndicators(carothersResults, oilContent);
+            
+            // 更新工艺参数显示
+            updateProcessParameters(carothersResults, oilContent);
+            
+            // 更新智能调整建议
+            updateAdjustmentSuggestions(carothersResults, oilContent, totalPercentage);
+        }
+
+        // 计算总质量百分比
+        function calculateTotalPercentage() {
+            let total = 0;
+            
+            // 计算多元醇总百分比
+            for (const polyol in currentFormula.polyols) {
+                total += currentFormula.polyols[polyol];
+            }
+            
+            // 计算多元酸总百分比
+            for (const polyacid in currentFormula.polyacids) {
+                total += currentFormula.polyacids[polyacid];
+            }
+            
+            // 计算油脂总百分比
+            for (const oil in currentFormula.oils) {
+                total += currentFormula.oils[oil];
+            }
+            
+            // 计算溶剂总百分比
+            for (const solvent in currentFormula.solvents) {
+                total += currentFormula.solvents[solvent];
+            }
+            
+            return total;
+        }
+
+        // 计算Carothers凝胶化理论相关参数
+        function calculateCarothersParameters() {
+            // 计算多元醇总当量数
+            let polyolEquivalents = 0;
+            for (const polyolId in currentFormula.polyols) {
+                const percentage = currentFormula.polyols[polyolId];
+                if (percentage > 0) {
+                    const polyol = materialDatabase.polyols[polyolId];
+                    polyolEquivalents += (percentage / polyol.molecularWeight) * polyol.functionality;
+                }
+            }
+            
+            // 计算多元酸总当量数
+            let polyacidEquivalents = 0;
+            for (const polyacidId in currentFormula.polyacids) {
+                const percentage = currentFormula.polyacids[polyacidId];
+                if (percentage > 0) {
+                    const polyacid = materialDatabase.polyacids[polyacidId];
+                    polyacidEquivalents += (percentage / polyacid.molecularWeight) * polyacid.functionality;
+                }
+            }
+            
+            // 计算油脂的当量数（简化处理，假设油脂的官能度为1）
+            let oilEquivalents = 0;
+            for (const oilId in currentFormula.oils) {
+                const percentage = currentFormula.oils[oilId];
+                if (percentage > 0) {
+                    const oil = materialDatabase.oils[oilId];
+                    oilEquivalents += (percentage / oil.molecularWeight) * 1; // 假设油脂的官能度为1
+                }
+            }
+            
+            // 计算总当量数
+            const totalEquivalents = polyolEquivalents + polyacidEquivalents + oilEquivalents;
+            
+            // 计算总质量
+            const totalMass = calculateTotalPercentage();
+            
+            // 计算平均官能度
+            let totalFunctionality = 0;
+            let totalMoles = 0;
+            
+            // 计算多元醇的总官能度和总摩尔数
+            for (const polyolId in currentFormula.polyols) {
+                const percentage = currentFormula.polyols[polyolId];
+                if (percentage > 0) {
+                    const polyol = materialDatabase.polyols[polyolId];
+                    const moles = percentage / polyol.molecularWeight;
+                    totalFunctionality += moles * polyol.functionality;
+                    totalMoles += moles;
+                }
+            }
+            
+            // 计算多元酸的总官能度和总摩尔数
+            for (const polyacidId in currentFormula.polyacids) {
+                const percentage = currentFormula.polyacids[polyacidId];
+                if (percentage > 0) {
+                    const polyacid = materialDatabase.polyacids[polyacidId];
+                    const moles = percentage / polyacid.molecularWeight;
+                    totalFunctionality += moles * polyacid.functionality;
+                    totalMoles += moles;
+                }
+            }
+            
+            // 计算油脂的总官能度和总摩尔数（假设官能度为1）
+            for (const oilId in currentFormula.oils) {
+                const percentage = currentFormula.oils[oilId];
+                if (percentage > 0) {
+                    const oil = materialDatabase.oils[oilId];
+                    const moles = percentage / oil.molecularWeight;
+                    totalFunctionality += moles * 1; // 假设油脂的官能度为1
+                    totalMoles += moles;
+                }
+            }
+            
+            // 计算平均官能度
+            const averageFunctionality = totalMoles > 0 ? totalFunctionality / totalMoles : 0;
+            
+            // 计算凝胶点（Carothers方程）
+            const gelPoint = averageFunctionality > 2 ? 2 / averageFunctionality : 1;
+            
+            // 假设实际反应程度（通常设为凝胶点的80%-90%）
+            const reactionDegree = gelPoint * 0.8;
+            
+            // 计算数均聚合度
+            const numberAveragePolymerization = reactionDegree < 1 ? 1 / (1 - reactionDegree * averageFunctionality / 2) : 0;
+            
+            return {
+                polyolEquivalents,
+                polyacidEquivalents,
+                oilEquivalents,
+                totalEquivalents,
+                averageFunctionality,
+                gelPoint,
+                reactionDegree,
+                numberAveragePolymerization
+            };
+        }
+
+        // 计算油度
+        function calculateOilContent() {
+            // 计算油脂总质量
+            let totalOilMass = 0;
+            for (const oil in currentFormula.oils) {
+                totalOilMass += currentFormula.oils[oil];
+            }
+            
+            // 计算树脂固体总质量（不包括溶剂）
+            let totalResinMass = 0;
+            
+            // 计算多元醇总质量
+            for (const polyol in currentFormula.polyols) {
+                totalResinMass += currentFormula.polyols[polyol];
+            }
+            
+            // 计算多元酸总质量
+            for (const polyacid in currentFormula.polyacids) {
+                totalResinMass += currentFormula.polyacids[polyacid];
+            }
+            
+            // 计算油脂总质量
+            totalResinMass += totalOilMass;
+            
+            // 计算油度
+            const oilContent = totalResinMass > 0 ? (totalOilMass / totalResinMass) * 100 : 0;
+            
+            return {
+                totalOilMass,
+                totalResinMass,
+                oilContent
+            };
+        }
+
+        // 更新配方组成显示
+        function updateFormulaCompositionDisplay() {
+            const formulaCompositionDiv = document.getElementById('formulaComposition');
+            formulaCompositionDiv.innerHTML = '';
+            
+            let totalPercentage = 0;
+            
+            // 添加多元醇
+            for (const polyolId in currentFormula.polyols) {
+                const percentage = currentFormula.polyols[polyolId];
+                if (percentage > 0) {
+                    const polyol = materialDatabase.polyols[polyolId];
+                    formulaCompositionDiv.innerHTML += `
+                        <div class="formula-item">
+                            <span class="text-gray-600">${polyol.name}</span>
+                            <span class="font-medium">${percentage.toFixed(1)}%</span>
+                        </div>
+                    `;
+                    totalPercentage += percentage;
+                }
+            }
+            
+            // 添加多元酸
+            for (const polyacidId in currentFormula.polyacids) {
+                const percentage = currentFormula.polyacids[polyacidId];
+                if (percentage > 0) {
+                    const polyacid = materialDatabase.polyacids[polyacidId];
+                    formulaCompositionDiv.innerHTML += `
+                        <div class="formula-item">
+                            <span class="text-gray-600">${polyacid.name}</span>
+                            <span class="font-medium">${percentage.toFixed(1)}%</span>
+                        </div>
+                    `;
+                    totalPercentage += percentage;
+                }
+            }
+            
+            // 添加油脂
+            for (const oilId in currentFormula.oils) {
+                const percentage = currentFormula.oils[oilId];
+                if (percentage > 0) {
+                    const oil = materialDatabase.oils[oilId];
+                    formulaCompositionDiv.innerHTML += `
+                        <div class="formula-item">
+                            <span class="text-gray-600">${oil.name}</span>
+                            <span class="font-medium">${percentage.toFixed(1)}%</span>
+                        </div>
+                    `;
+                    totalPercentage += percentage;
+                }
+            }
+            
+            // 添加溶剂
+            for (const solventId in currentFormula.solvents) {
+                const percentage = currentFormula.solvents[solventId];
+                if (percentage > 0) {
+                    const solvent = materialDatabase.solvents[solventId];
+                    formulaCompositionDiv.innerHTML += `
+                        <div class="formula-item">
+                            <span class="text-gray-600">${solvent.name}</span>
+                            <span class="font-medium">${percentage.toFixed(1)}%</span>
+                        </div>
+                    `;
+                    totalPercentage += percentage;
+                }
+            }
+            
+            // 添加总计
+            formulaCompositionDiv.innerHTML += `
+                <div class="formula-item border-t border-gray-300 pt-2 mt-2">
+                    <span class="font-medium">总计</span>
+                    <span class="font-bold">${totalPercentage.toFixed(1)}%</span>
+                </div>
+            `;
+            
+            // 如果总百分比不是100%，添加警告
+            if (Math.abs(totalPercentage - 100) > 0.1) {
+                formulaCompositionDiv.innerHTML += `
+                    <div class="mt-2 text-sm text-warning">
+                        <i class="fa fa-exclamation-triangle mr-1"></i>
+                        配方总百分比不是100%，请调整配比
+                    </div>
+                `;
+            }
+        }
+
+        // 更新Carothers计算结果显示
+        function updateCarothersCalculationDisplay(results) {
+            document.getElementById('polyolEquivalents').textContent = results.polyolEquivalents.toFixed(3);
+            document.getElementById('polyacidEquivalents').textContent = results.polyacidEquivalents.toFixed(3);
+            document.getElementById('averageFunctionality').textContent = results.averageFunctionality.toFixed(2);
+            document.getElementById('gelPoint').textContent = results.gelPoint.toFixed(3);
+            document.getElementById('reactionDegree').textContent = results.reactionDegree.toFixed(3);
+            document.getElementById('numberAveragePolymerization').textContent = results.numberAveragePolymerization.toFixed(1);
+        }
+
+        // 更新油度计算结果显示
+        function updateOilContentDisplay(oilContent) {
+            document.getElementById('totalOilMass').textContent = `${oilContent.totalOilMass.toFixed(1)} g`;
+            document.getElementById('totalResinMass').textContent = `${oilContent.totalResinMass.toFixed(1)} g`;
+            document.getElementById('calculatedOilContent').textContent = `${oilContent.oilContent.toFixed(1)}%`;
+            
+            // 更新油度状态
+            const oilContentStatusSpan = document.getElementById('oilContentStatus');
+            oilContentStatusSpan.innerHTML = '';
+            
+            if (oilContent.oilContent < 40) {
+                oilContentStatusSpan.innerHTML = '<span class="badge badge-warning">短油度</span>';
+            } else if (oilContent.oilContent >= 40 && oilContent.oilContent <= 60) {
+                oilContentStatusSpan.innerHTML = '<span class="badge badge-success">中油度</span>';
+            } else {
+                oilContentStatusSpan.innerHTML = '<span class="badge badge-warning">长油度</span>';
+            }
+        }
+
+        // 更新性能指标显示
+        function updatePerformanceIndicators(carothersResults, oilContent) {
+            // 这里简化处理，实际应根据配方组成和计算结果进行更复杂的性能预判
+            
+            // 表干时间和实干时间主要取决于油脂的碘值和含量
+            let hasDryingOils = false;
+            let totalDryingOilContent = 0;
+            
+            if (currentFormula.oils.soybeanOil > 0) hasDryingOils = true;
+            if (currentFormula.oils.tungOil > 0) {
+                hasDryingOils = true;
+                totalDryingOilContent += currentFormula.oils.tungOil;
+            }
+            if (currentFormula.oils.linseedOil > 0) {
+                hasDryingOils = true;
+                totalDryingOilContent += currentFormula.oils.linseedOil;
+            }
+            
+            // 硬度主要取决于多元酸的含量和类型
+            const phthalicAnhydrideContent = currentFormula.polyacids.phthalicAnhydride;
+            
+            // 柔韧性主要取决于油度
+            const calculatedOilContent = oilContent.oilContent;
+            
+            // 更新表干时间状态
+            const surfaceDryingTimeStatus = document.getElementById('surfaceDryingTime').parentElement.querySelector('.badge');
+            if (hasDryingOils && totalDryingOilContent > 30) {
+                surfaceDryingTimeStatus.className = 'badge badge-success';
+                surfaceDryingTimeStatus.textContent = '符合要求';
+            } else {
+                surfaceDryingTimeStatus.className = 'badge badge-warning';
+                surfaceDryingTimeStatus.textContent = '可能较慢';
+            }
+            
+            // 更新实干时间状态
+            const actualDryingTimeStatus = document.getElementById('actualDryingTime').parentElement.querySelector('.badge');
+            if (hasDryingOils && totalDryingOilContent > 30) {
+                actualDryingTimeStatus.className = 'badge badge-success';
+                actualDryingTimeStatus.textContent = '符合要求';
+            } else {
+                actualDryingTimeStatus.className = 'badge badge-warning';
+                actualDryingTimeStatus.textContent = '可能较慢';
+            }
+            
+            // 更新硬度状态
+            const hardnessStatus = document.getElementById('hardness').parentElement.querySelector('.badge');
+            if (phthalicAnhydrideContent > 25 && calculatedOilContent < 55) {
+                hardnessStatus.className = 'badge badge-success';
+                hardnessStatus.textContent = '符合要求';
+            } else {
+                hardnessStatus.className = 'badge badge-warning';
+                hardnessStatus.textContent = '需关注';
+            }
+            
+            // 更新柔韧性状态
+            const flexibilityStatus = document.getElementById('flexibility').parentElement.querySelector('.badge');
+            if (calculatedOilContent >= 45 && calculatedOilContent <= 55) {
+                flexibilityStatus.className = 'badge badge-success';
+                flexibilityStatus.textContent = '符合要求';
+            } else if (calculatedOilContent < 45) {
+                flexibilityStatus.className = 'badge badge-warning';
+                flexibilityStatus.textContent = '可能较差';
+            } else {
+                flexibilityStatus.className = 'badge badge-warning';
+                flexibilityStatus.textContent = '可能过软';
+            }
+        }
+
+        // 更新工艺参数显示
+        function updateProcessParameters(carothersResults, oilContent) {
+            // 反应温度主要取决于多元酸的类型和含量
+            const phthalicAnhydrideContent = currentFormula.polyacids.phthalicAnhydride;
+            const maleicAnhydrideContent = currentFormula.polyacids.maleicAnhydride;
+            
+            // 终点酸值主要取决于反应程度
+            const reactionDegree = carothersResults.reactionDegree;
+            
+            // 溶剂加入量直接从配方中获取
+            let totalSolventContent = 0;
+            for (const solvent in currentFormula.solvents) {
+                totalSolventContent += currentFormula.solvents[solvent];
+            }
+            
+            // 更新反应温度
+            if (maleicAnhydrideContent > 0) {
+                document.getElementById('reactionTemperature').textContent = '200-220°C';
+            } else {
+                document.getElementById('reactionTemperature').textContent = '220-240°C';
+            }
+            
+            // 更新终点酸值
+            if (reactionDegree > 0.8) {
+                document.getElementById('endPointAcidValue').textContent = '8-12 mg KOH/g';
+            } else {
+                document.getElementById('endPointAcidValue').textContent = '12-18 mg KOH/g';
+            }
+            
+            // 更新溶剂加入量
+            document.getElementById('solventAddition').textContent = `${totalSolventContent.toFixed(1)}%`;
+        }
+
+        // 更新智能调整建议
+        function updateAdjustmentSuggestions(carothersResults, oilContent, totalPercentage) {
+            const suggestionsDiv = document.getElementById('adjustmentSuggestions');
+            let suggestions = [];
+            
+            // 检查总百分比
+            if (Math.abs(totalPercentage - 100) > 0.1) {
+                suggestions.push(`配方总百分比为${totalPercentage.toFixed(1)}%，建议调整至100%。`);
+            }
+            
+            // 检查油度
+            const calculatedOilContent = oilContent.oilContent;
+            const targetOilContent = parseInt(document.getElementById('targetOilContent').value);
+            
+            if (Math.abs(calculatedOilContent - targetOilContent) > 2) {
+                if (calculatedOilContent < targetOilContent) {
+                    suggestions.push(`当前油度为${calculatedOilContent.toFixed(1)}%，低于目标油度${targetOilContent}%，建议增加大豆油含量。`);
+                } else {
+                    suggestions.push(`当前油度为${calculatedOilContent.toFixed(1)}%，高于目标油度${targetOilContent}%，建议减少大豆油含量。`);
+                }
+            }
+            
+            // 检查官能度平衡
+            const functionalityBalance = parseFloat(document.getElementById('functionalityBalance').value);
+            const actualBalance = carothersResults.polyacidEquivalents / carothersResults.polyolEquivalents;
+            
+            if (Math.abs(actualBalance - functionalityBalance) > 0.05) {
+                if (actualBalance < functionalityBalance) {
+                    suggestions.push(`当前官能度平衡系数为${actualBalance.toFixed(2)}，低于目标值${functionalityBalance}，建议增加邻苯二甲酸酐含量。`);
+                } else {
+                    suggestions.push(`当前官能度平衡系数为${actualBalance.toFixed(2)}，高于目标值${functionalityBalance}，建议增加甘油含量。`);
+                }
+            }
+            
+            // 检查反应程度与凝胶点的关系
+            if (carothersResults.reactionDegree >= carothersResults.gelPoint) {
+                suggestions.push(`当前反应程度(${carothersResults.reactionDegree.toFixed(3)})接近或超过凝胶点(${carothersResults.gelPoint.toFixed(3)})，可能导致凝胶，建议降低反应程度或调整配方组成。`);
+            }
+            
+            // 检查性能指标
+            if (calculatedOilContent < 45) {
+                suggestions.push(`当前油度较低，可能影响漆膜柔韧性，建议适当增加大豆油含量。`);
+            } else if (calculatedOilContent > 55) {
+                suggestions.push(`当前油度较高，可能影响漆膜硬度，建议适当减少大豆油含量。`);
+            }
+            
+            // 如果没有建议，显示默认消息
+            if (suggestions.length === 0) {
+                suggestionsDiv.innerHTML = `
+                    <p class="text-sm text-gray-700">
+                        当前配方组成合理，预计可满足空气自干型涂料的基本性能要求。建议在实际生产前进行小试验证。
+                    </p>
+                `;
+            } else {
+                suggestionsDiv.innerHTML = `
+                    <ul class="list-disc list-inside space-y-1 text-sm text-gray-700">
+                        ${suggestions.map(suggestion => `<li>${suggestion}</li>`).join('')}
+                    </ul>
+                `;
+            }
+        }
+
+        // 根据目标油度调整配方
+        function adjustFormulaForTargetOilContent(targetOilContent) {
+            // 计算当前油度
+            const currentOilContent = calculateOilContent();
+            const calculatedOilContent = currentOilContent.oilContent;
+            
+            // 如果当前油度已经接近目标油度，不做调整
+            if (Math.abs(calculatedOilContent - targetOilContent) < 2) {
+                return;
+            }
+            
+            // 计算需要调整的油量
+            const totalResinMass = currentOilContent.totalResinMass;
+            const currentOilMass = currentOilContent.totalOilMass;
+            const targetOilMass = (targetOilContent / 100) * totalResinMass;
+            const oilMassDifference = targetOilMass - currentOilMass;
+            
+            // 调整大豆油含量（假设主要使用大豆油）
+            let newSoybeanOilContent = currentFormula.oils.soybeanOil + oilMassDifference;
+            
+            // 确保大豆油含量不为负
+            if (newSoybeanOilContent < 0) {
+                newSoybeanOilContent = 0;
+            }
+            
+            // 调整邻苯二甲酸酐含量以补偿油量变化
+            let newPhthalicAnhydrideContent = currentFormula.polyacids.phthalicAnhydride - oilMassDifference;
+            
+            // 确保邻苯二甲酸酐含量不为负
+            if (newPhthalicAnhydrideContent < 0) {
+                newPhthalicAnhydrideContent = 0;
+            }
+            
+            // 更新配方
+            currentFormula.oils.soybeanOil = newSoybeanOilContent;
+            currentFormula.polyacids.phthalicAnhydride = newPhthalicAnhydrideContent;
+            
+            // 更新UI
+            document.querySelector('.material-slider[data-id="soybeanOil"]').value = newSoybeanOilContent;
+            document.querySelector('.material-input[data-id="soybeanOil"]').value = newSoybeanOilContent.toFixed(1);
+            
+            document.querySelector('.material-slider[data-id="phthalicAnhydride"]').value = newPhthalicAnhydrideContent;
+            document.querySelector('.material-input[data-id="phthalicAnhydride"]').value = newPhthalicAnhydrideContent.toFixed(1);
+            
+            // 重新计算配方
+            calculateFormula();
+        }
+
+        // 根据官能度平衡系数调整配方
+        function adjustFormulaForFunctionalityBalance(targetBalance) {
+            // 计算当前官能度平衡
+            let polyolEquivalents = 0;
+            for (const polyolId in currentFormula.polyols) {
+                const percentage = currentFormula.polyols[polyolId];
+                if (percentage > 0) {
+                    const polyol = materialDatabase.polyols[polyolId];
+                    polyolEquivalents += (percentage / polyol.molecularWeight) * polyol.functionality;
+                }
+            }
+            
+            let polyacidEquivalents = 0;
+            for (const polyacidId in currentFormula.polyacids) {
+                const percentage = currentFormula.polyacids[polyacidId];
+                if (percentage > 0) {
+                    const polyacid = materialDatabase.polyacids[polyacidId];
+                    polyacidEquivalents += (percentage / polyacid.molecularWeight) * polyacid.functionality;
+                }
+            }
+            
+            const currentBalance = polyolEquivalents > 0 ? polyacidEquivalents / polyolEquivalents : 0;
+            
+            // 如果当前平衡已经接近目标平衡，不做调整
+            if (Math.abs(currentBalance - targetBalance) < 0.02) {
+                return;
+            }
+            
+            // 计算需要调整的酸当量数
+            const targetPolyacidEquivalents = polyolEquivalents * targetBalance;
+            const polyacidEquivalentsDifference = targetPolyacidEquivalents - polyacidEquivalents;
+            
+            // 计算需要调整的邻苯二甲酸酐质量
+            const phthalicAnhydride = materialDatabase.polyacids.phthalicAnhydride;
+            const phthalicAnhydrideMassDifference = (polyacidEquivalentsDifference / phthalicAnhydride.functionality) * phthalicAnhydride.molecularWeight;
+            
+            // 调整邻苯二甲酸酐含量
+            let newPhthalicAnhydrideContent = currentFormula.polyacids.phthalicAnhydride + phthalicAnhydrideMassDifference;
+            
+            // 确保邻苯二甲酸酐含量不为负
+            if (newPhthalicAnhydrideContent < 0) {
+                newPhthalicAnhydrideContent = 0;
+            }
+            
+            // 调整甘油含量以补偿酸量变化
+            const glycerol = materialDatabase.polyols.glycerol;
+            const glycerolMassDifference = -(phthalicAnhydrideMassDifference * phthalicAnhydride.functionality) / glycerol.functionality;
+            
+            let newGlycerolContent = currentFormula.polyols.glycerol + glycerolMassDifference;
+            
+            // 确保甘油含量不为负
+            if (newGlycerolContent < 0) {
+                newGlycerolContent = 0;
+            }
+            
+            // 更新配方
+            currentFormula.polyacids.phthalicAnhydride = newPhthalicAnhydrideContent;
+            currentFormula.polyols.glycerol = newGlycerolContent;
+            
+            // 更新UI
+            document.querySelector('.material-slider[data-id="phthalicAnhydride"]').value = newPhthalicAnhydrideContent;
+            document.querySelector('.material-input[data-id="phthalicAnhydride"]').value = newPhthalicAnhydrideContent.toFixed(1);
+            
+            document.querySelector('.material-slider[data-id="glycerol"]').value = newGlycerolContent;
+            document.querySelector('.material-input[data-id="glycerol"]').value = newGlycerolContent.toFixed(1);
+            
+            // 重新计算配方
+            calculateFormula();
+        }
+
+        // 重置配方
+        function resetFormula() {
+            // 重置为默认配方
+            currentFormula = {
+                polyols: {
+                    glycerol: 12.5,
+                    ethyleneGlycol: 0,
+                    trimethylolPropane: 0,
+                    pentaerythritol: 0
+                },
+                polyacids: {
+                    phthalicAnhydride: 28.0,
+                    isophthalicAcid: 0,
+                    maleicAnhydride: 0,
+                    adipicAcid: 0
+                },
+                oils: {
+                    soybeanOil: 45.5,
+                    tungOil: 0,
+                    linseedOil: 0,
+                    coconutOil: 0,
+                    castorOil: 0
+                },
+                solvents: {
+                    solventOil200: 14.0,
+                    xylene: 0
+                }
+            };
+            
+            // 重置UI
+            // 多元醇
+            document.querySelector('.material-checkbox[data-id="glycerol"]').checked = true;
+            document.querySelector('.material-slider[data-id="glycerol"]').value = 12.5;
+            document.querySelector('.material-input[data-id="glycerol"]').value = 12.5;
+            document.querySelector('.material-slider[data-id="glycerol"]').disabled = false;
+            document.querySelector('.material-input[data-id="glycerol"]').disabled = false;
+            
+            document.querySelector('.material-checkbox[data-id="ethyleneGlycol"]').checked = false;
+            document.querySelector('.material-slider[data-id="ethyleneGlycol"]').value = 0;
+            document.querySelector('.material-input[data-id="ethyleneGlycol"]').value = 0;
+            document.querySelector('.material-slider[data-id="ethyleneGlycol"]').disabled = true;
+            document.querySelector('.material-input[data-id="ethyleneGlycol"]').disabled = true;
+            
+            document.querySelector('.material-checkbox[data-id="trimethylolPropane"]').checked = false;
+            document.querySelector('.material-slider[data-id="trimethylolPropane"]').value = 0;
+            document.querySelector('.material-input[data-id="trimethylolPropane"]').value = 0;
+            document.querySelector('.material-slider[data-id="trimethylolPropane"]').disabled = true;
+            document.querySelector('.material-input[data-id="trimethylolPropane"]').disabled = true;
+            
+            document.querySelector('.material-checkbox[data-id="pentaerythritol"]').checked = false;
+            document.querySelector('.material-slider[data-id="pentaerythritol"]').value = 0;
+            document.querySelector('.material-input[data-id="pentaerythritol"]').value = 0;
+            document.querySelector('.material-slider[data-id="pentaerythritol"]').disabled = true;
+            document.querySelector('.material-input[data-id="pentaerythritol"]').disabled = true;
+            
+            // 多元酸
+            document.querySelector('.material-checkbox[data-id="phthalicAnhydride"]').checked = true;
+            document.querySelector('.material-slider[data-id="phthalicAnhydride"]').value = 28.0;
+            document.querySelector('.material-input[data-id="phthalicAnhydride"]').value = 28.0;
+            document.querySelector('.material-slider[data-id="phthalicAnhydride"]').disabled = false;
+            document.querySelector('.material-input[data-id="phthalicAnhydride"]').disabled = false;
+            
+            document.querySelector('.material-checkbox[data-id="isophthalicAcid"]').checked = false;
+            document.querySelector('.material-slider[data-id="isophthalicAcid"]').value = 0;
+            document.querySelector('.material-input[data-id="isophthalicAcid"]').value = 0;
+            document.querySelector('.material-slider[data-id="isophthalicAcid"]').disabled = true;
+            document.querySelector('.material-input[data-id="isophthalicAcid"]').disabled = true;
+            
+            document.querySelector('.material-checkbox[data-id="maleicAnhydride"]').checked = false;
+            document.querySelector('.material-slider[data-id="maleicAnhydride"]').value = 0;
+            document.querySelector('.material-input[data-id="maleicAnhydride"]').value = 0;
+            document.querySelector('.material-slider[data-id="maleicAnhydride"]').disabled = true;
+            document.querySelector('.material-input[data-id="maleicAnhydride"]').disabled = true;
+            
+            document.querySelector('.material-checkbox[data-id="adipicAcid"]').checked = false;
+            document.querySelector('.material-slider[data-id="adipicAcid"]').value = 0;
+            document.querySelector('.material-input[data-id="adipicAcid"]').value = 0;
+            document.querySelector('.material-slider[data-id="adipicAcid"]').disabled = true;
+            document.querySelector('.material-input[data-id="adipicAcid"]').disabled = true;
+            
+            // 油脂
+            document.querySelector('.material-checkbox[data-id="soybeanOil"]').checked = true;
+            document.querySelector('.material-slider[data-id="soybeanOil"]').value = 45.5;
+            document.querySelector('.material-input[data-id="soybeanOil"]').value = 45.5;
+            document.querySelector('.material-slider[data-id="soybeanOil"]').disabled = false;
+            document.querySelector('.material-input[data-id="soybeanOil"]').disabled = false;
+            
+            document.querySelector('.material-checkbox[data-id="tungOil"]').checked = false;
+            document.querySelector('.material-slider[data-id="tungOil"]').value = 0;
+            document.querySelector('.material-input[data-id="tungOil"]').value = 0;
+            document.querySelector('.material-slider[data-id="tungOil"]').disabled = true;
+            document.querySelector('.material-input[data-id="tungOil"]').disabled = true;
+            
+            document.querySelector('.material-checkbox[data-id="linseedOil"]').checked = false;
+            document.querySelector('.material-slider[data-id="linseedOil"]').value = 0;
+            document.querySelector('.material-input[data-id="linseedOil"]').value = 0;
+            document.querySelector('.material-slider[data-id="linseedOil"]').disabled = true;
+            document.querySelector('.material-input[data-id="linseedOil"]').disabled = true;
+            
+            document.querySelector('.material-checkbox[data-id="coconutOil"]').checked = false;
+            document.querySelector('.material-slider[data-id="coconutOil"]').value = 0;
+            document.querySelector('.material-input[data-id="coconutOil"]').value = 0;
+            document.querySelector('.material-slider[data-id="coconutOil"]').disabled = true;
+            document.querySelector('.material-input[data-id="coconutOil"]').disabled = true;
+            
+            document.querySelector('.material-checkbox[data-id="castorOil"]').checked = false;
+            document.querySelector('.material-slider[data-id="castorOil"]').value = 0;
+            document.querySelector('.material-input[data-id="castorOil"]').value = 0;
+            document.querySelector('.material-slider[data-id="castorOil"]').disabled = true;
+            document.querySelector('.material-input[data-id="castorOil"]').disabled = true;
+            
+            // 溶剂
+            document.querySelector('.material-checkbox[data-id="solventOil200"]').checked = true;
+            document.querySelector('.material-slider[data-id="solventOil200"]').value = 14.0;
+            document.querySelector('.material-input[data-id="solventOil200"]').value = 14.0;
+            document.querySelector('.material-slider[data-id="solventOil200"]').disabled = false;
+            document.querySelector('.material-input[data-id="solventOil200"]').disabled = false;
+            
+            document.querySelector('.material-checkbox[data-id="xylene"]').checked = false;
+            document.querySelector('.material-slider[data-id="xylene"]').value = 0;
+            document.querySelector('.material-input[data-id="xylene"]').value = 0;
+            document.querySelector('.material-slider[data-id="xylene"]').disabled = true;
+            document.querySelector('.material-input[data-id="xylene"]').disabled = true;
+            
+            // 重置目标油度滑块
+            document.getElementById('targetOilContent').value = 50;
+            document.getElementById('targetOilContentValue').textContent = '50';
+            
+            // 重置官能度平衡系数滑块
+            document.getElementById('functionalityBalance').value = 1.05;
+            document.getElementById('functionalityBalanceValue').textContent = '1.05';
+            
+            // 重新计算配方
+            calculateFormula();
+        }
+
+        // 保存配方
+        function saveFormula() {
+            const formulaName = document.getElementById('formulaName').value.trim();
+            const formulaDescription = document.getElementById('formulaDescription').value.trim();
+            
+            if (!formulaName) {
+                alert('请输入配方名称');
+                return;
+            }
+            
+            // 创建配方对象
+            const formulaToSave = {
+                name: formulaName,
+                description: formulaDescription,
+                date: new Date().toISOString(),
+                formula: JSON.parse(JSON.stringify(currentFormula)),
+                calculations: {
+                    carothers: calculateCarothersParameters(),
+                    oilContent: calculateOilContent()
+                }
+            };
+            
+            // 保存到本地存储
+            try {
+                // 获取现有配方
+                let savedFormulas = JSON.parse(localStorage.getItem('savedFormulas')) || [];
+                
+                // 添加新配方
+                savedFormulas.push(formulaToSave);
+                
+                // 保存回本地存储
+                localStorage.setItem('savedFormulas', JSON.stringify(savedFormulas));
+                
+                // 显示保存成功提示
+                const saveSuccessToast = document.getElementById('saveSuccessToast');
+                saveSuccessToast.classList.remove('hidden');
+                
+                // 3秒后隐藏提示
+                setTimeout(() => {
+                    saveSuccessToast.classList.add('hidden');
+                }, 3000);
+                
+                // 关闭保存模态框
+                document.getElementById('saveModal').classList.add('hidden');
+                
+                // 清空输入框
+                document.getElementById('formulaName').value = '';
+                document.getElementById('formulaDescription').value = '';
+            } catch (error) {
+                console.error('保存配方失败:', error);
+                alert('保存配方失败，请稍后重试');
+            }
+        }
+
+        // 加载标准配方
+        function loadStandardFormula(formulaId) {
+            const formula = standardFormulas[formulaId];
+            if (!formula) return;
+            
+            // 重置当前配方
+            currentFormula = {
+                polyols: {
+                    glycerol: 0,
+                    ethyleneGlycol: 0,
+                    trimethylolPropane: 0,
+                    pentaerythritol: 0
+                },
+                polyacids: {
+                    phthalicAnhydride: 0,
+                    isophthalicAcid: 0,
+                    maleicAnhydride: 0,
+                    adipicAcid: 0
+                },
+                oils: {
+                    soybeanOil: 0,
+                    tungOil: 0,
+                    linseedOil: 0,
+                    coconutOil: 0,
+                    castorOil: 0
+                },
+                solvents: {
+                    solventOil200: 0,
+                    xylene: 0
+                }
+            };
+            
+            // 重置所有复选框为未选中状态
+            document.querySelectorAll('.material-checkbox').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            // 重置所有滑块和输入框为0
+            document.querySelectorAll('.material-slider, .material-input').forEach(element => {
+                element.value = 0;
+                element.disabled = true;
+            });
+            
+            // 加载配方组分
+            for (const componentId in formula.components) {
+                const percentage = formula.components[componentId];
+                
+                // 根据组分ID确定类型
+                let componentType = '';
+                
+                if (componentId in currentFormula.polyols) {
+                    componentType = 'polyol';
+                    currentFormula.polyols[componentId] = percentage;
+                } else if (componentId in currentFormula.polyacids) {
+                    componentType = 'polyacid';
+                    currentFormula.polyacids[componentId] = percentage;
+                } else if (componentId in currentFormula.oils) {
+                    componentType = 'oil';
+                    currentFormula.oils[componentId] = percentage;
+                } else if (componentId in currentFormula.solvents) {
+                    componentType = 'solvent';
+                    currentFormula.solvents[componentId] = percentage;
+                }
+                
+                // 更新UI
+                if (componentType) {
+                    const checkbox = document.querySelector(`.material-checkbox[data-id="${componentId}"]`);
+                    const slider = document.querySelector(`.material-slider[data-id="${componentId}"]`);
+                    const input = document.querySelector(`.material-input[data-id="${componentId}"]`);
+                    
+                    if (checkbox && slider && input) {
+                        checkbox.checked = true;
+                        slider.value = percentage;
+                        input.value = percentage;
+                        slider.disabled = false;
+                        input.disabled = false;
+                    }
+                }
+            }
+            
+            // 更新目标油度滑块
+            document.getElementById('targetOilContent').value = formula.oilContent;
+            document.getElementById('targetOilContentValue').textContent = formula.oilContent.toString();
+            
+            // 重新计算配方
+            calculateFormula();
+        }
+    </script>
+</body>
+</html>
